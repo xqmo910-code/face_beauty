@@ -1,7 +1,15 @@
 import base64
 import logging
 import os
+import sys
 import time
+
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
 import uuid
 
 import cv2

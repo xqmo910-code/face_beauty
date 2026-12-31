@@ -170,20 +170,28 @@ def test_analyze_never_writes_to_disk_and_returns_data_url():
         app_module.app.config["UPLOAD_FOLDER"] = tmp_uploads
         client = app_module.app.test_client()
 
-        # Create a valid synthetic JPEG in memory (no face -> tests full in-memory path)
+        # Create a valid synthetic JPEG in memory (no face -> 400 when model exists, 503 when missing in CI)
         img = np.zeros((120, 120, 3), dtype=np.uint8)
         ok, buf = cv2.imencode(".png", img)
         assert ok
         data_bytes = buf.tobytes()
 
-        resp = client.post(
-            "/analyze",
-            data={"file": (io.BytesIO(data_bytes), "yüz.png"), "gender": "male"},
-            content_type="multipart/form-data",
-        )
-        assert resp.status_code == 400  # no face detected on blank image
-        # ZERO files written to uploads/!
-        assert os.listdir(tmp_uploads) == []
+        old_auto = os.environ.get("AUTO_DOWNLOAD_MODEL")
+        os.environ["AUTO_DOWNLOAD_MODEL"] = "0"
+        try:
+            resp = client.post(
+                "/analyze",
+                data={"file": (io.BytesIO(data_bytes), "yüz.png"), "gender": "male"},
+                content_type="multipart/form-data",
+            )
+            assert resp.status_code in (400, 503), (resp.status_code, resp.get_json())
+            # ZERO files written to uploads/!
+            assert os.listdir(tmp_uploads) == []
+        finally:
+            if old_auto is None:
+                os.environ.pop("AUTO_DOWNLOAD_MODEL", None)
+            else:
+                os.environ["AUTO_DOWNLOAD_MODEL"] = old_auto
 
         # Now mock analyze_image_bytes to return a synthetic face and verify data URL + ZERO disk writes
         pts, bbox = make_symmetric_face()
