@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Beauty Analyzer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(135deg, #0a0a0a, #1a1a2e, #0f0f0f); color: #fff; text-align: center; min-height: 100vh; padding: 30px 20px; display: flex; flex-direction: column; }
+        .container { max-width: 700px; margin: 0 auto; flex: 1; }
+        .lang-bar { text-align: right; margin-bottom: 10px; }
+        .lang-btn { background: none; border: 1px solid #444; color: #aaa; padding: 6px 14px; border-radius: 20px; cursor: pointer; margin-left: 6px; font-size: 13px; }
+        .lang-btn.active, .gender-btn.active { border-color: #00ff88; color: #00ff88; }
+        h1 { font-size: 36px; background: linear-gradient(90deg, #00ff88, #00b4d8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px; }
+        .subtitle { color: #888; font-size: 15px; margin-bottom: 20px; }
+        .gender-bar { margin-bottom: 20px; }
+        .gender-btn { background: none; border: 1px solid #444; color: #aaa; padding: 8px 24px; border-radius: 20px; cursor: pointer; margin: 0 6px; font-size: 14px; transition: 0.3s; }
+        .gender-btn:hover { border-color: #00ff88; color: #fff; }
+        .upload-area { background: rgba(255,255,255,0.03); border: 2px dashed rgba(255,255,255,0.15); border-radius: 24px; padding: 40px 20px; cursor: pointer; transition: 0.4s; backdrop-filter: blur(10px); }
+        .upload-area:hover { border-color: #00ff88; background: rgba(0,255,136,0.03); transform: translateY(-2px); }
+        .upload-area input { display: none; }
+        .upload-icon { margin-bottom: 10px; }
+        .btn { background: linear-gradient(135deg, #00ff88, #00b4d8); color: #000; border: none; padding: 15px 45px; font-size: 17px; border-radius: 50px; cursor: pointer; margin-top: 20px; font-weight: 700; transition: 0.3s; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(0,255,136,0.3); }
+        .btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; box-shadow: none; }
+        #result { margin-top: 30px; display: none; animation: fadeIn 0.6s ease; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+        #result img { max-width: 100%; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+        .score-circle { width: 130px; height: 130px; border-radius: 50%; background: linear-gradient(135deg, #1a1a2e, #0a0a0a); border: 4px solid #00ff88; display: flex; align-items: center; justify-content: center; margin: 20px auto 8px; box-shadow: 0 0 40px rgba(0,255,136,0.2); }
+        .score-number { font-size: 48px; font-weight: 800; color: #00ff88; }
+        .score-label { color: #888; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; }
+        .details { background: rgba(255,255,255,0.03); border-radius: 20px; padding: 20px; margin-top: 15px; text-align: left; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.06); }
+        .details h3 { color: #00ff88; margin-bottom: 12px; }
+        .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); flex-wrap: wrap; gap: 4px; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { color: #aaa; font-size: 13px; min-width: 120px; }
+        .detail-score { color: #fff; font-weight: 700; font-size: 14px; min-width: 50px; text-align: right; }
+        .detail-note { color: #ffaa00; font-size: 11px; font-style: italic; background: rgba(255,170,0,0.08); padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+        .bar-wrap { margin: 0 10px; height: 5px; background: rgba(255,255,255,0.1); border-radius: 3px; flex: 2; min-width: 60px; }
+        .bar-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+        .bar-green { background: linear-gradient(90deg, #00ff88, #00b4d8); }
+        .bar-yellow { background: linear-gradient(90deg, #ffaa00, #ff6600); }
+        .bar-red { background: linear-gradient(90deg, #ff4444, #ff0066); }
+        .face-selector { display: flex; gap: 10px; justify-content: center; margin: 15px 0; flex-wrap: wrap; }
+        .face-btn { background: none; border: 1px solid #444; color: #ccc; padding: 8px 20px; border-radius: 20px; cursor: pointer; }
+        .face-btn.active { border-color: #00ff88; color: #00ff88; }
+        .loader { border: 4px solid rgba(255,255,255,0.1); border-top: 4px solid #00ff88; border-radius: 50%; width: 40px; height: 40px; animation: spin 0.8s linear infinite; margin: 20px auto; display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .footer { margin-top: 60px; padding: 40px 20px 30px; border-top: 1px solid rgba(255,255,255,0.06); text-align: left; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; max-width: 900px; margin: 0 auto; }
+        .footer-col h4 { color: #00ff88; margin-bottom: 12px; font-size: 15px; }
+        .footer-col p, .footer-col a, .footer-col li { color: #888; font-size: 13px; line-height: 1.8; text-decoration: none; transition: 0.2s; }
+        .footer-col a:hover { color: #00ff88; }
+        .footer-col ul { list-style: none; padding: 0; }
+        .footer-bottom { text-align: center; color: #555; font-size: 12px; margin-top: 30px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.04); max-width: 900px; margin-left: auto; margin-right: auto; }
+        .social-links { display: flex; gap: 12px; margin-top: 8px; }
+        .social-links a { font-size: 18px; color: #666; text-decoration: none; transition: 0.2s; }
+        .social-links a:hover { color: #00ff88; }
+        @media (max-width: 600px) { h1 { font-size: 26px; } .upload-area { padding: 30px 15px; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="lang-bar">
+            <button class="lang-btn active" id="langEN">EN</button>
+            <button class="lang-btn" id="langTR">TR</button>
+        </div>
+        <h1 id="mainTitle">Face Beauty Analyzer</h1>
+        <p class="subtitle" id="mainSub">AI-powered golden ratio & symmetry analysis</p>
+
+        <div class="gender-bar">
+            <button class="gender-btn active" id="genderMale">Male</button>
+            <button class="gender-btn" id="genderFemale">Female</button>
+        </div>
+
+        <div class="upload-area" id="uploadBox">
+            <div class="upload-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                </svg>
+            </div>
+            <p id="uploadText">Click to upload a photo</p>
+            <p style="color:#666;font-size:12px;margin-top:5px" id="uploadHint">JPG, PNG or WebP</p>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+        
+        <button class="btn" id="analyzeBtn" disabled>Analyze My Face</button>
+        <div class="loader" id="loader"></div>
+        <div id="result"></div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4 id="footerAboutTitle">About Face Beauty Analyzer</h4>
+                <p id="footerAboutText">Advanced facial analysis tool using golden ratio principles and symmetry detection. Upload a photo and get your beauty score instantly. Free, private, and no data stored.</p>
+            </div>
+            <div class="footer-col">
+                <h4 id="footerHowTitle">How It Works</h4>
+                <ul>
+                    <li id="footerHow1">1. Select your gender</li>
+                    <li id="footerHow2">2. Upload a frontal face photo</li>
+                    <li id="footerHow3">3. AI detects 68 facial landmarks</li>
+                    <li id="footerHow4">4. Measures golden ratio & symmetry</li>
+                    <li id="footerHow5">5. Get your beauty score out of 100</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 id="footerMetricsTitle">Measured Metrics</h4>
+                <ul>
+                    <li id="footerMetric1">• Face shape ratio</li>
+                    <li id="footerMetric2">• Vertical proportions</li>
+                    <li id="footerMetric3">• Eye-nose ratio</li>
+                    <li id="footerMetric4">• Eye spacing</li>
+                    <li id="footerMetric5">• Mouth-nose ratio</li>
+                    <li id="footerMetric6">• Lip shape</li>
+                    <li id="footerMetric7">• Jawline angle</li>
+                    <li id="footerMetric8">• Cheekbone prominence</li>
+                    <li id="footerMetric9">• Facial symmetry</li>
+                    <li id="footerMetric10">• Eye alignment</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 id="footerPrivacyTitle">Privacy & Security</h4>
+                <p id="footerPrivacyText">Your photos are processed locally and deleted immediately after analysis. We do not store, share, or save any images. All processing happens in real-time.</p>
+                <div class="social-links">
+                    <a href="#" title="Twitter">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/></svg>
+                    </a>
+                    <a href="#" title="Instagram">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5"/></svg>
+                    </a>
+                    <a href="#" title="GitHub">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Face Beauty Analyzer. All rights reserved. | <a href="#" style="color:#555">Privacy Policy</a> | <a href="#" style="color:#555">Terms of Service</a></p>
+        </div>
+    </footer>
+
+    <script>
+        var LANG = "en";
+        var GENDER = "male";
+        var selectedFile = null;
+        var currentData = null;
+
+        var T = {
+            en: {
+                title: "Face Beauty Analyzer", sub: "AI-powered golden ratio & symmetry analysis",
+                upload: "Click to upload a photo", hint: "JPG, PNG or WebP",
+                btn: "Analyze My Face", overall: "overall beauty rating",
+                noFace: "No face detected. Please try a clearer photo.",
+                breakdown: "Detailed Breakdown",
+                metrics: ["Face Shape","Vertical Proportions","Eye-Nose Ratio","Eye Spacing","Mouth-Nose Ratio","Lip Shape","Jawline","Cheekbones","Facial Symmetry","Eye Alignment"],
+                keys: ["face_shape_score","vertical_score","eye_nose_score","eye_face_score","mouth_nose_score","mouth_shape_score","jawline_score","cheekbone_score","symmetry_score","eye_symmetry_score"],
+                cantMeasure: "Try frontal photo with better lighting",
+                male: "Male", female: "Female",
+                footerAboutTitle: "About Face Beauty Analyzer",
+                footerAboutText: "Advanced facial analysis tool using golden ratio principles and symmetry detection. Upload a photo and get your beauty score instantly. Free, private, and no data stored.",
+                footerHowTitle: "How It Works",
+                footerHow1: "1. Select your gender",
+                footerHow2: "2. Upload a frontal face photo",
+                footerHow3: "3. AI detects 68 facial landmarks",
+                footerHow4: "4. Measures golden ratio & symmetry",
+                footerHow5: "5. Get your beauty score out of 100",
+                footerMetricsTitle: "Measured Metrics",
+                footerMetric1: "• Face shape ratio", footerMetric2: "• Vertical proportions",
+                footerMetric3: "• Eye-nose ratio", footerMetric4: "• Eye spacing",
+                footerMetric5: "• Mouth-nose ratio", footerMetric6: "• Lip shape",
+                footerMetric7: "• Jawline angle", footerMetric8: "• Cheekbone prominence",
+                footerMetric9: "• Facial symmetry", footerMetric10: "• Eye alignment",
+                footerPrivacyTitle: "Privacy & Security",
+                footerPrivacyText: "Your photos are processed locally and deleted immediately after analysis. We do not store, share, or save any images. All processing happens in real-time."
+            },
+            tr: {
+                title: "Yüz Güzellik Analizi", sub: "Yapay zeka ile altın oran ve simetri analizi",
+                upload: "Fotoğraf yüklemek için tıklayın", hint: "JPG, PNG veya WebP",
+                btn: "Yüzümü Analiz Et", overall: "genel güzellik puanı",
+                noFace: "Yüz algılanamadı. Daha net bir fotoğraf deneyin.",
+                breakdown: "Detaylı Analiz",
+                metrics: ["Yüz Şekli","Dikey Oranlar","Göz-Burun Oranı","Göz Aralığı","Ağız-Burun Oranı","Dudak Şekli","Çene Hattı","Elmacık Kemikleri","Yüz Simetrisi","Göz Hizası"],
+                keys: ["face_shape_score","vertical_score","eye_nose_score","eye_face_score","mouth_nose_score","mouth_shape_score","jawline_score","cheekbone_score","symmetry_score","eye_symmetry_score"],
+                cantMeasure: "Daha iyi ışıkta önden fotoğraf deneyin",
+                male: "Erkek", female: "Kadın",
+                footerAboutTitle: "Hakkında",
+                footerAboutText: "Altın oran prensipleri ve simetri tespiti kullanan gelişmiş yüz analiz aracı. Fotoğraf yükleyin ve anında güzellik puanınızı alın. Ücretsiz, gizli ve hiçbir veri saklanmaz.",
+                footerHowTitle: "Nasıl Çalışır",
+                footerHow1: "1. Cinsiyetinizi seçin", footerHow2: "2. Önden bir yüz fotoğrafı yükleyin",
+                footerHow3: "3. Yapay zeka 68 yüz noktası tespit eder", footerHow4: "4. Altın oran ve simetri ölçümü yapar",
+                footerHow5: "5. 100 üzerinden güzellik puanınızı alın",
+                footerMetricsTitle: "Ölçülen Metrikler",
+                footerMetric1: "• Yüz şekil oranı", footerMetric2: "• Dikey oranlar",
+                footerMetric3: "• Göz-burun oranı", footerMetric4: "• Göz aralığı",
+                footerMetric5: "• Ağız-burun oranı", footerMetric6: "• Dudak şekli",
+                footerMetric7: "• Çene hattı açısı", footerMetric8: "• Elmacık kemiği",
+                footerMetric9: "• Yüz simetrisi", footerMetric10: "• Göz hizası",
+                footerPrivacyTitle: "Gizlilik & Güvenlik",
+                footerPrivacyText: "Fotoğraflarınız yerel olarak işlenir ve analizden hemen sonra silinir. Hiçbir görüntüyü saklamaz, paylaşmaz veya kaydetmeyiz."
+            }
+        };
+
+        document.getElementById("langEN").onclick = function(){ setLang("en"); };
+        document.getElementById("langTR").onclick = function(){ setLang("tr"); };
+        document.getElementById("genderMale").onclick = function(){ setGender("male"); };
+        document.getElementById("genderFemale").onclick = function(){ setGender("female"); };
+        document.getElementById("uploadBox").onclick = function(){ document.getElementById("fileInput").click(); };
+        document.getElementById("fileInput").onchange = function(e){ selectedFile = e.target.files[0]; document.getElementById("analyzeBtn").disabled = !selectedFile; document.getElementById("result").style.display = "none"; currentData = null; };
+
+        function setLang(l) {
+            LANG = l;
+            document.getElementById("langEN").classList.toggle("active", l==="en");
+            document.getElementById("langTR").classList.toggle("active", l==="tr");
+            document.getElementById("mainTitle").textContent = T[l].title;
+            document.getElementById("mainSub").textContent = T[l].sub;
+            document.getElementById("uploadText").textContent = T[l].upload;
+            document.getElementById("uploadHint").textContent = T[l].hint;
+            document.getElementById("analyzeBtn").textContent = T[l].btn;
+            document.getElementById("genderMale").textContent = T[l].male;
+            document.getElementById("genderFemale").textContent = T[l].female;
+            ["footerAboutTitle","footerAboutText","footerHowTitle","footerHow1","footerHow2","footerHow3","footerHow4","footerHow5","footerMetricsTitle","footerMetric1","footerMetric2","footerMetric3","footerMetric4","footerMetric5","footerMetric6","footerMetric7","footerMetric8","footerMetric9","footerMetric10","footerPrivacyTitle","footerPrivacyText"].forEach(function(id){
+                document.getElementById(id).textContent = T[l][id];
+            });
+            if(currentData) showResult(currentData);
+        }
+
+        function setGender(g) {
+            GENDER = g;
+            document.getElementById("genderMale").classList.toggle("active", g==="male");
+            document.getElementById("genderFemale").classList.toggle("active", g==="female");
+            if(currentData) { analyze(); }
+        }
+
+        document.getElementById("analyzeBtn").onclick = analyze;
+
+        function analyze() {
+            if(!selectedFile) return;
+            var fd = new FormData();
+            fd.append("file", selectedFile);
+            fd.append("gender", GENDER);
+
+            document.getElementById("analyzeBtn").disabled = true;
+            document.getElementById("loader").style.display = "block";
+            document.getElementById("result").style.display = "none";
+
+            fetch("/analyze", {method: "POST", body: fd})
+            .then(function(r){ return r.json(); })
+            .then(function(data){
+                if(data.error) { alert(data.error); }
+                else { currentData = data; showResult(data); }
+                document.getElementById("analyzeBtn").disabled = false;
+                document.getElementById("loader").style.display = "none";
+            })
+            .catch(function(){
+                alert(T[LANG].noFace);
+                document.getElementById("analyzeBtn").disabled = false;
+                document.getElementById("loader").style.display = "none";
+            });
+        }
+
+        function getBarClass(score) {
+            if(score >= 75) return "bar-green";
+            if(score >= 45) return "bar-yellow";
+            return "bar-red";
+        }
+
+        function showResult(data) {
+            var html = "";
+            var analysis = data.analysis || (data.analyses && data.analyses[0]);
+            if(!analysis) { document.getElementById("result").innerHTML = "<p style='color:red'>No data</p>"; document.getElementById("result").style.display = "block"; return; }
+            if(data.image) html += '<img src="' + data.image + '" alt="Result">';
+            html += '<div class="score-circle"><div><div class="score-number">' + analysis.overall_score + '</div><div class="score-label">Score</div></div></div>';
+            html += '<p style="color:#888">' + T[LANG].overall + '</p>';
+            html += '<div class="details"><h3>' + T[LANG].breakdown + '</h3>';
+            for(var i = 0; i < T[LANG].keys.length; i++) {
+                var key = T[LANG].keys[i], label = T[LANG].metrics[i], val = analysis[key] || 0;
+                var barClass = getBarClass(val);
+                var note = val < 20 ? '<span class="detail-note">⚠ ' + T[LANG].cantMeasure + '</span>' : '';
+                html += '<div class="detail-row"><span class="detail-label">' + label + '</span><div class="bar-wrap"><div class="bar-fill ' + barClass + '" style="width:' + val + '%"></div></div><span class="detail-score">' + val + '/100</span>' + note + '</div>';
+            }
+            html += '</div>';
+            document.getElementById("result").innerHTML = html;
+            document.getElementById("result").style.display = "block";
+        }
+    </script>
+</body>
+</html>

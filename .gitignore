@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+env/
+
+# dlib model dosyaları (~100 MB - GitHub limitini aşar, otomatik indirilir)
+shape_predictor_68_face_landmarks.dat
+*.dat
+*.dat.bz2
+
+# Yüklenen ve işlenen geçici görseller
+uploads/*
+!uploads/.gitkeep
+
+# Yerel araçlar / büyük ikili dosyalar
+.tools/
+
+# Ortam ve IDE
+.forge/
+.env
+.vscode/
+.idea/
+dist/
+build/
+*.log
+.DS_Store
+Thumbs.db
