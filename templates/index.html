@@ -66,7 +66,7 @@
             <button class="lang-btn" id="langTR">TR</button>
         </div>
         <h1 id="mainTitle">Face Beauty Analyzer</h1>
-        <p class="subtitle" id="mainSub">AI-powered golden ratio & symmetry analysis</p>
+        <p class="subtitle" id="mainSub">68-landmark facial geometry, symmetry & golden ratio (1.618) analysis</p>
 
         <div class="gender-bar">
             <button class="gender-btn active" id="genderMale">Male</button>
@@ -83,6 +83,7 @@
             </div>
             <p id="uploadText">Click to upload a photo</p>
             <p style="color:#666;font-size:12px;margin-top:5px" id="uploadHint">JPG, PNG or WebP</p>
+            <p style="color:#00ff88;font-size:12px;margin-top:8px;opacity:0.85" id="privacyNotice">🔒 Processed locally in memory — never saved to disk</p>
             <input type="file" id="fileInput" accept="image/*">
         </div>
         
@@ -95,16 +96,16 @@
         <div class="footer-grid">
             <div class="footer-col">
                 <h4 id="footerAboutTitle">About Face Beauty Analyzer</h4>
-                <p id="footerAboutText">Advanced facial analysis tool using golden ratio principles and symmetry detection. Upload a photo and get your beauty score instantly. Free, private, and no data stored.</p>
+                <p id="footerAboutText">Local facial geometry and symmetry analyzer built with dlib (68 landmarks) and OpenCV. Upload a frontal photo to measure 10 facial proportions plus a golden-ratio (1.618) comparison score. Free, local, and never saved to disk.</p>
             </div>
             <div class="footer-col">
                 <h4 id="footerHowTitle">How It Works</h4>
                 <ul>
-                    <li id="footerHow1">1. Select your gender</li>
+                    <li id="footerHow1">1. Select your reference profile (male / female)</li>
                     <li id="footerHow2">2. Upload a frontal face photo</li>
-                    <li id="footerHow3">3. AI detects 68 facial landmarks</li>
-                    <li id="footerHow4">4. Measures golden ratio & symmetry</li>
-                    <li id="footerHow5">5. Get your beauty score out of 100</li>
+                    <li id="footerHow3">3. dlib detects 68 facial landmarks and aligns head tilt</li>
+                    <li id="footerHow4">4. Measures 10 geometric/symmetry ratios & golden ratio (1.618)</li>
+                    <li id="footerHow5">5. Get your proportion score out of 100</li>
                 </ul>
             </div>
             <div class="footer-col">
@@ -118,13 +119,13 @@
                     <li id="footerMetric6">• Lip shape</li>
                     <li id="footerMetric7">• Jawline angle</li>
                     <li id="footerMetric8">• Cheekbone prominence</li>
-                    <li id="footerMetric9">• Facial symmetry</li>
-                    <li id="footerMetric10">• Eye alignment</li>
+                    <li id="footerMetric9">• Facial symmetry & eye alignment</li>
+                    <li id="footerMetric10">• Golden ratio comparison (1.618)</li>
                 </ul>
             </div>
             <div class="footer-col">
                 <h4 id="footerPrivacyTitle">Privacy & Security</h4>
-                <p id="footerPrivacyText">Your photos are processed locally and deleted immediately after analysis. We do not store, share, or save any images. All processing happens in real-time.</p>
+                <p id="footerPrivacyText">Your photos are decoded and processed entirely in memory and discarded immediately after analysis. No images are written to disk or retained on the server.</p>
                 <div class="social-links">
                     <a href="#" title="Twitter">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/></svg>
@@ -151,56 +152,60 @@
 
         var T = {
             en: {
-                title: "Face Beauty Analyzer", sub: "AI-powered golden ratio & symmetry analysis",
+                title: "Face Beauty Analyzer",
+                sub: "68-landmark facial geometry, symmetry & golden ratio (1.618) analysis",
                 upload: "Click to upload a photo", hint: "JPG, PNG or WebP",
-                btn: "Analyze My Face", overall: "overall beauty rating",
+                privacyNotice: "🔒 Processed locally in memory — never saved to disk",
+                btn: "Analyze My Face", overall: "overall facial proportion score",
                 noFace: "No face detected. Please try a clearer photo.",
                 breakdown: "Detailed Breakdown",
-                metrics: ["Face Shape","Vertical Proportions","Eye-Nose Ratio","Eye Spacing","Mouth-Nose Ratio","Lip Shape","Jawline","Cheekbones","Facial Symmetry","Eye Alignment"],
-                keys: ["face_shape_score","vertical_score","eye_nose_score","eye_face_score","mouth_nose_score","mouth_shape_score","jawline_score","cheekbone_score","symmetry_score","eye_symmetry_score"],
+                metrics: ["Face Shape","Vertical Proportions","Eye-Nose Ratio","Eye Spacing","Mouth-Nose Ratio","Lip Shape","Jawline","Cheekbones","Facial Symmetry","Eye Alignment","Golden Ratio (1.618)"],
+                keys: ["face_shape_score","vertical_score","eye_nose_score","eye_face_score","mouth_nose_score","mouth_shape_score","jawline_score","cheekbone_score","symmetry_score","eye_symmetry_score","golden_ratio_score"],
                 cantMeasure: "Try frontal photo with better lighting",
                 male: "Male", female: "Female",
                 footerAboutTitle: "About Face Beauty Analyzer",
-                footerAboutText: "Advanced facial analysis tool using golden ratio principles and symmetry detection. Upload a photo and get your beauty score instantly. Free, private, and no data stored.",
+                footerAboutText: "Local facial geometry and symmetry analyzer built with dlib (68 landmarks) and OpenCV. Upload a frontal photo to measure 10 facial proportions plus a golden-ratio (1.618) comparison score. Free, local, and never saved to disk.",
                 footerHowTitle: "How It Works",
-                footerHow1: "1. Select your gender",
+                footerHow1: "1. Select your reference profile (male / female)",
                 footerHow2: "2. Upload a frontal face photo",
-                footerHow3: "3. AI detects 68 facial landmarks",
-                footerHow4: "4. Measures golden ratio & symmetry",
-                footerHow5: "5. Get your beauty score out of 100",
+                footerHow3: "3. dlib detects 68 facial landmarks and aligns head tilt",
+                footerHow4: "4. Measures 10 geometric/symmetry ratios & golden ratio (1.618)",
+                footerHow5: "5. Get your proportion score out of 100",
                 footerMetricsTitle: "Measured Metrics",
                 footerMetric1: "• Face shape ratio", footerMetric2: "• Vertical proportions",
                 footerMetric3: "• Eye-nose ratio", footerMetric4: "• Eye spacing",
                 footerMetric5: "• Mouth-nose ratio", footerMetric6: "• Lip shape",
                 footerMetric7: "• Jawline angle", footerMetric8: "• Cheekbone prominence",
-                footerMetric9: "• Facial symmetry", footerMetric10: "• Eye alignment",
+                footerMetric9: "• Facial symmetry & eye alignment", footerMetric10: "• Golden ratio comparison (1.618)",
                 footerPrivacyTitle: "Privacy & Security",
-                footerPrivacyText: "Your photos are processed locally and deleted immediately after analysis. We do not store, share, or save any images. All processing happens in real-time."
+                footerPrivacyText: "Your photos are decoded and processed entirely in memory and discarded immediately after analysis. No images are written to disk or retained on the server."
             },
             tr: {
-                title: "Yüz Güzellik Analizi", sub: "Yapay zeka ile altın oran ve simetri analizi",
+                title: "Yüz Güzellik Analizi",
+                sub: "68 yüz noktası ile geometrik oran, simetri ve altın oran (1.618) analizi",
                 upload: "Fotoğraf yüklemek için tıklayın", hint: "JPG, PNG veya WebP",
-                btn: "Yüzümü Analiz Et", overall: "genel güzellik puanı",
+                privacyNotice: "🔒 Yerel olarak bellekte işlenir — diske kaydedilmez",
+                btn: "Yüzümü Analiz Et", overall: "genel yüz oranı puanı",
                 noFace: "Yüz algılanamadı. Daha net bir fotoğraf deneyin.",
                 breakdown: "Detaylı Analiz",
-                metrics: ["Yüz Şekli","Dikey Oranlar","Göz-Burun Oranı","Göz Aralığı","Ağız-Burun Oranı","Dudak Şekli","Çene Hattı","Elmacık Kemikleri","Yüz Simetrisi","Göz Hizası"],
-                keys: ["face_shape_score","vertical_score","eye_nose_score","eye_face_score","mouth_nose_score","mouth_shape_score","jawline_score","cheekbone_score","symmetry_score","eye_symmetry_score"],
+                metrics: ["Yüz Şekli","Dikey Oranlar","Göz-Burun Oranı","Göz Aralığı","Ağız-Burun Oranı","Dudak Şekli","Çene Hattı","Elmacık Kemikleri","Yüz Simetrisi","Göz Hizası","Altın Oran (1.618)"],
+                keys: ["face_shape_score","vertical_score","eye_nose_score","eye_face_score","mouth_nose_score","mouth_shape_score","jawline_score","cheekbone_score","symmetry_score","eye_symmetry_score","golden_ratio_score"],
                 cantMeasure: "Daha iyi ışıkta önden fotoğraf deneyin",
                 male: "Erkek", female: "Kadın",
                 footerAboutTitle: "Hakkında",
-                footerAboutText: "Altın oran prensipleri ve simetri tespiti kullanan gelişmiş yüz analiz aracı. Fotoğraf yükleyin ve anında güzellik puanınızı alın. Ücretsiz, gizli ve hiçbir veri saklanmaz.",
+                footerAboutText: "dlib (68 yüz noktası) ve OpenCV tabanlı yerel yüz geometrisi ve simetri analiz aracı. Önden bir fotoğraf yükleyin; 10 yüz oranı ve altın oran (1.618) uyum puanını anında görün. Ücretsiz, yerel ve diske kaydedilmez.",
                 footerHowTitle: "Nasıl Çalışır",
-                footerHow1: "1. Cinsiyetinizi seçin", footerHow2: "2. Önden bir yüz fotoğrafı yükleyin",
-                footerHow3: "3. Yapay zeka 68 yüz noktası tespit eder", footerHow4: "4. Altın oran ve simetri ölçümü yapar",
-                footerHow5: "5. 100 üzerinden güzellik puanınızı alın",
+                footerHow1: "1. Referans profili seçin (Erkek / Kadın)", footerHow2: "2. Önden bir yüz fotoğrafı yükleyin",
+                footerHow3: "3. dlib 68 yüz noktasını algılar ve baş eğikliğini hizalar", footerHow4: "4. 10 geometrik/simetri oranı ve altın oran (1.618) ölçer",
+                footerHow5: "5. 100 üzerinden yüz oranı puanınızı alın",
                 footerMetricsTitle: "Ölçülen Metrikler",
                 footerMetric1: "• Yüz şekil oranı", footerMetric2: "• Dikey oranlar",
                 footerMetric3: "• Göz-burun oranı", footerMetric4: "• Göz aralığı",
                 footerMetric5: "• Ağız-burun oranı", footerMetric6: "• Dudak şekli",
                 footerMetric7: "• Çene hattı açısı", footerMetric8: "• Elmacık kemiği",
-                footerMetric9: "• Yüz simetrisi", footerMetric10: "• Göz hizası",
+                footerMetric9: "• Yüz simetrisi ve göz hizası", footerMetric10: "• Altın oran karşılaştırması (1.618)",
                 footerPrivacyTitle: "Gizlilik & Güvenlik",
-                footerPrivacyText: "Fotoğraflarınız yerel olarak işlenir ve analizden hemen sonra silinir. Hiçbir görüntüyü saklamaz, paylaşmaz veya kaydetmeyiz."
+                footerPrivacyText: "Fotoğraflarınız tamamen bellekte işlenir ve analizden hemen sonra bellekten silinir. Hiçbir görüntü diske yazılmaz veya sunucuda tutulmaz."
             }
         };
 
@@ -219,6 +224,7 @@
             document.getElementById("mainSub").textContent = T[l].sub;
             document.getElementById("uploadText").textContent = T[l].upload;
             document.getElementById("uploadHint").textContent = T[l].hint;
+            document.getElementById("privacyNotice").textContent = T[l].privacyNotice;
             document.getElementById("analyzeBtn").textContent = T[l].btn;
             document.getElementById("genderMale").textContent = T[l].male;
             document.getElementById("genderFemale").textContent = T[l].female;

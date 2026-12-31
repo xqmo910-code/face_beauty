@@ -47,8 +47,10 @@ def preprocess_image(img):
     return img
 
 
-def analyze_image(image_path, gender="male", face_index=None):
-    img = cv2.imread(image_path)
+def analyze_image_bytes(image_bytes, gender="male", face_index=None):
+    """Decode and analyze an image directly from in-memory bytes (zero disk writes)."""
+    buf = np.frombuffer(image_bytes, dtype=np.uint8)
+    img = cv2.imdecode(buf, cv2.IMREAD_COLOR)
     if img is None:
         raise ValueError("Invalid or unreadable image file")
 
@@ -85,3 +87,10 @@ def analyze_image(image_path, gender="male", face_index=None):
             )
         return [results[face_index]], img, total_faces
     return results, img, total_faces
+
+
+def analyze_image(image_path, gender="male", face_index=None):
+    """Analyze an image file from disk (delegates to in-memory analyze_image_bytes)."""
+    with open(image_path, "rb") as fh:
+        data = fh.read()
+    return analyze_image_bytes(data, gender=gender, face_index=face_index)

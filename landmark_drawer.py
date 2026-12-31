@@ -23,18 +23,18 @@ def draw_all_faces(img, faces_data):
         points = face["landmarks"]
         draw_single_face(img, face, color)
         # Yuz numarasi
-        x, y = points[27]
-        cv2.putText(img, f"Face {i+1}", (x-20, y-30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
+        x, y = (int(round(v)) for v in points[27])
+        cv2.putText(img, f"Face {i+1}", (x - 20, y - 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
     return img
 
 def draw_single_face(img, face_data, color):
     overlay = img.copy()
-    points = face_data["landmarks"]
+    points = [(int(round(p[0])), int(round(p[1]))) for p in face_data["landmarks"]]
 
     for name, idx in KEY_POINTS.items():
         x, y = points[idx]
         cv2.circle(overlay, (x, y), 5, color, -1)
-        cv2.putText(overlay, name, (x+8, y-8), cv2.FONT_HERSHEY_SIMPLEX, 0.45, color, 2)
+        cv2.putText(overlay, name, (x + 8, y - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.45, color, 2)
 
     jawline = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]
     for i in range(len(jawline)-1):
