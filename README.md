@@ -4,6 +4,7 @@
 [![Platform: Linux | Windows](https://img.shields.io/badge/Platform-Linux%20%7C%20Windows-success.svg)](#installation)
 [![Flask](https://img.shields.io/badge/Web-Flask-000000.svg)](https://flask.palletsprojects.com)
 [![Computer Vision](https://img.shields.io/badge/CV-dlib%20%2B%20OpenCV-5C3EE8.svg)](https://opencv.org)
+[![CI](https://github.com/xqmo910-code/face_beauty/actions/workflows/ci.yml/badge.svg)](https://github.com/xqmo910-code/face_beauty/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 A privacy-first web application built with **Flask, dlib (68 facial landmarks), and OpenCV** that computes golden ratio proportions, facial symmetry, and 10 geometric metrics directly on your machine. Includes a bilingual **English / Turkish** dark-mode UI, multi-face detection, and automatic landmark model provisioning.
